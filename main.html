@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lap Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+    }
+    label, select, input, button {
+      margin: 5px 0;
+      display: block;
+    }
+    #result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    table {
+      width: 100%;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <h2>Track Lap Calculator</h2>
+  
+  <label for="distance">Enter distance (km):</label>
+  <input type="number" id="distance" placeholder="e.g., 5">
+  
+  <label for="lane">Choose track lane:</label>
+  <select id="lane">
+    <option value="1">Lane 1</option>
+    <option value="2">Lane 2</option>
+    <option value="3">Lane 3</option>
+    <option value="4">Lane 4</option>
+    <option value="5">Lane 5</option>
+    <option value="6">Lane 6</option>
+    <option value="7">Lane 7</option>
+    <option value="8">Lane 8</option>
+  </select>
+  
+  <button onclick="calculateLaps()">Calculate Laps</button>
+  
+  <div id="conversion"></div>
+  <div id="result"></div>
+  <div id="lapTable"></div>
+  
+  <script>
+    function calculateLaps() {
+      const distanceInput = document.getElementById("distance").value;
+      const distance = parseFloat(distanceInput) * 1000;
+      const miles = (parseFloat(distanceInput) / 1.60934).toPrecision(3);
+      const lane = parseInt(document.getElementById("lane").value);
+
+      if (isNaN(distance) || distance <= 0) {
+        document.getElementById("result").textContent = "Please enter a valid distance.";
+        document.getElementById("lapTable").innerHTML = "";
+        return;
+      }
+
+      // Track measurements: lane 1 is 400m, each lane adds ~7.67m
+      const laneLength = 400 + (lane - 1) * 7.67;
+      const laps = distance / laneLength;
+
+      document.getElementById("conversion").textContent = 
+        `${distance} meters \n${miles} miles`;
+      document.getElementById("result").textContent = 
+        `In lane ${lane}, you need about ${laps.toFixed(2)} laps to cover ${distance} meters.`;
+
+      // Build table for all lanes
+      let table = `<table border="1" cellpadding="4" style="margin-top:15px;border-collapse:collapse;">
+        <tr>
+          <th>Lane</th>
+          <th>Lane Length (m)</th>
+          <th>Laps Needed</th>
+        </tr>`;
+      for (let i = 1; i <= 8; i++) {
+        const len = 400 + (i - 1) * 7.67;
+        const lapsNeeded = distance / len;
+        table += `<tr>
+          <td>${i}</td>
+          <td>${len.toFixed(2)}</td>
+          <td>${lapsNeeded.toFixed(2)}</td>
+        </tr>`;
+      }
+      table += `</table>`;
+      document.getElementById("lapTable").innerHTML = table;
+    }
+  </script>
+</body>
+</html>
